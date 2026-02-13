@@ -2,6 +2,7 @@ import Observation
 import SwiftUI
 
 struct BooksListView: View {
+    @State private var showsAbout: Bool = false
     @Bindable var viewModel: BooksListViewModel
 
     init(viewModel: BooksListViewModel) {
@@ -54,10 +55,17 @@ struct BooksListView: View {
                         Text("Date Added").tag(BooksSortOrder.dateAddedNewest)
                         Text("Title").tag(BooksSortOrder.titleAscending)
                     }
+                    Divider()
+                    Button("About") {
+                        showsAbout = true
+                    }
                 } label: {
                     Label("Sort", systemImage: "arrow.up.arrow.down")
                 }
             }
+        }
+        .navigationDestination(isPresented: $showsAbout) {
+            AboutView()
         }
         .sheet(item: $viewModel.editorViewModel) { editorViewModel in
             BookEditorView(viewModel: editorViewModel)
@@ -68,5 +76,19 @@ struct BooksListView: View {
         .onDisappear {
             viewModel.stop()
         }
+    }
+}
+
+private struct AboutView: View {
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("BookShelfWithSkillsAndAgent")
+                .font(.title2)
+            Text(Date.now, format: .dateTime.day().month().year())
+                .font(.body)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.top, 24)
+        .navigationTitle("About")
     }
 }
